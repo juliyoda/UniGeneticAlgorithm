@@ -9,7 +9,7 @@ public class Main {
             new AminoAcid(Direction.NORTH, Type.P),
             new AminoAcid(Direction.NORTH, Type.P),
             new AminoAcid(Direction.EAST, Type.P),
-            new AminoAcid(Direction.EAST, Type.H),
+            new AminoAcid(Direction.NONE, Type.H),
         });
 
         Folding folding2 = new Folding(new AminoAcid[] {
@@ -20,13 +20,16 @@ public class Main {
             new AminoAcid(Direction.SOUTH, Type.P),
             new AminoAcid(Direction.EAST, Type.P),
             new AminoAcid(Direction.NORTH, Type.P),
-            new AminoAcid(Direction.EAST, Type.H),
+            new AminoAcid(Direction.NONE, Type.H),
         });
-
-        folding1.calculatePositions();
-        folding2.calculatePositions();
 
         System.out.println("Fitness 1: " + folding1.fitness());
         System.out.println("Fitness 2: " + folding2.fitness());
+
+        for (int i = 0; i < folding1.getLength(); i++) {
+            folding1.getPositions(i);
+        }
+
+        folding1.drawFolding();
     }
 }

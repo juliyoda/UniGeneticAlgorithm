@@ -1,47 +1,49 @@
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+
+import static java.lang.Math.abs;
 
 public class Folding {
-    private AminoAcid[] folding;
-    private Position[] positions;
+    private final Direction[] directions;
+    private final Type[] types;
+    private final Position[] positions;
 
     public Folding(AminoAcid[] aminoAcids) {
-        folding = aminoAcids;
-    }
+        this.directions = new Direction[aminoAcids.length];
+        this.types = new Type[aminoAcids.length];
+        this.positions = new Position[aminoAcids.length];
 
-    public void calculatePositions() {
-        positions = new Position[folding.length];
         Position position = new Position(0, 0);
-        positions[0] = position;
 
-        for (int i = 1; i < folding.length; i++) {
-            Direction directionPrevAminoAcid = folding[i - 1].getDirection();
-            switch (directionPrevAminoAcid) {
-                case NORTH:
-                    position = new Position(position.getX(), position.getY() + 1);
-                    break;
-                case EAST:
-                    position = new Position(position.getX() + 1, position.getY());
-                    break;
-                case SOUTH:
-                    position = new Position(position.getX(), position.getY() - 1);
-                    break;
-                case WEST:
-                    position = new Position(position.getX() - 1, position.getY());
-                    break;
+        for (int i = 0; i < aminoAcids.length; i++) {
+            this.directions[i] = aminoAcids[i].getDirection();
+            this.types[i] = aminoAcids[i].getType();
+            this.positions[i] = position;
+
+            if (i > 0) {
+                position = switch (directions[i - 1]) {
+                    case NORTH -> new Position(position.getX(), position.getY() + 1);
+                    case EAST -> new Position(position.getX() + 1, position.getY());
+                    case SOUTH -> new Position(position.getX(), position.getY() - 1);
+                    case WEST -> new Position(position.getX() - 1, position.getY());
+                    case NONE -> null;
+                };
+                positions[i] = position;
             }
-            positions[i] = position;
         }
     }
 
     public double fitness() {
-        double fitness = 0;
         double hydrophobicBonds = 0;
         double overlappings = 0;
 
-        Position positionCurrent = new Position(0, 0);
-        Position positionNext = new Position(0, 0);
+        Position positionCurrent;
+        Position positionNext;
 
-        for (int i = 0; i < folding.length - 1; i++) {
-            for (int j = i + 2; j < folding.length; j++) {
+        for (int i = 0; i < directions.length - 1; i++) {
+            for (int j = i + 2; j < directions.length; j++) {
                 positionCurrent = positions[i];
                 positionNext = positions[j];
 
@@ -49,7 +51,7 @@ public class Folding {
                     System.out.println("Overlapping between amino acids " + i + " and " + j);
                     overlappings++;
                 } else if (positionCurrent.isAdjacent(positionNext)) {
-                    if (folding[i].getType() == Type.H && folding[j].getType() == Type.H) {
+                    if (types[i] == Type.H && types[j] == Type.H) {
                         System.out.println("Hydrophobic bond between amino acids " + i + " and " + j);
                         hydrophobicBonds++;
                     }
@@ -57,19 +59,100 @@ public class Folding {
             }
         }
 
-        fitness = hydrophobicBonds / (overlappings + 1);
-        return fitness;
+        return hydrophobicBonds / (overlappings + 1);
+    }
+
+    public void drawFolding() {
+        int minPositionX = 0;
+        int minPositionY = 0;
+
+        for (Position position : positions) {
+            if (position.getX() < minPositionX) {
+                minPositionX = position.getX();
+            }
+            if (position.getY() < minPositionY) {
+                minPositionY = position.getY();
+            }
+        }
+
+        int offsetX = minPositionX < 0 ? -minPositionX : 0;
+        int offsetY = minPositionY < 0 ? -minPositionY : 0;
+
+        int maxPositionX = 0;
+        int maxPositionY = 0;
+
+        for (Position position : positions) {
+            int adjustedX = position.getX() + offsetX;
+            int adjustedY = position.getY() + offsetY;
+
+            if (adjustedX > abs(maxPositionX)) {
+                maxPositionX = adjustedX;
+            }
+            if (adjustedY > abs(maxPositionY)) {
+                maxPositionY = adjustedY;
+            }
+        }
+
+        try {
+            int width = maxPositionX * 200 + 100;
+            int height = maxPositionY * 200 + 100;
+
+            BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+
+            // Get Graphics2D object
+            Graphics2D g2d = bufferedImage.createGraphics();
+
+            // Set background color
+            g2d.setColor(Color.WHITE);
+            g2d.fillRect(0, 0, width, height);
+
+            for (int i = 0; i < positions.length; i++) {
+                int x = (positions[i].getX() + offsetX) * 200 + 25;
+                int y = (maxPositionY - (positions[i].getY() + offsetY)) * 200 + 25;
+
+                g2d.setColor(Color.BLACK);
+
+                if(types[i] == Type.H) {
+                    g2d.fillOval(x, y, 50, 50);
+                    g2d.setColor(Color.WHITE);
+                } else {
+                    g2d.drawOval(x, y, 50, 50);
+                }
+
+                g2d.setFont(new Font("Arial", Font.BOLD, 20));
+                FontMetrics fm = g2d.getFontMetrics();
+                int textWidth = fm.stringWidth(Integer.toString(i));
+                int textHeight = fm.getAscent();
+                g2d.drawString(Integer.toString(i), x + (50 - textWidth) / 2, y + (50 + textHeight) / 2);
+
+                g2d.setColor(Color.BLACK);
+
+                switch (directions[i]) {
+                    case NORTH -> g2d.drawLine(x + 25, y, x + 25, y - 150);
+                    case EAST -> g2d.drawLine(x + 50, y + 25, x + 200, y + 25);
+                    case SOUTH -> g2d.drawLine(x + 25, y + 50, x + 25, y + 200);
+                    case WEST -> g2d.drawLine(x, y + 25, x - 150, y + 25);
+                    case NONE -> {}
+                }
+            }
+
+            g2d.dispose();
+
+            File file = new File("output.png");
+            ImageIO.write(bufferedImage, "png", file);
+
+            System.out.println("Image saved successfully.");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public int getLength() {
-        return folding.length;
+        return directions.length;
     }
 
-    public AminoAcid getFolding(int i) {
-        return folding[i];
-    }
-
-    public Position getPositions(int i) {
-        return positions[i];
+    public void getPositions(int i) {
+        System.out.println("Position " + i + ": " + positions[i].getX() + ", " + positions[i].getY());
     }
 }
