@@ -15,7 +15,7 @@ public class Population {
         Random random = new Random();
 
         for(int i = 0; i < populationSize; i++) {
-            for (int j = 0; j < aminoAcidSequenceLength - 2; j++) {
+            for (int j = 0; j < aminoAcidSequenceLength - 1; j++) {
                 int randomNumber = random.nextInt(4);
 
                 Direction randomDirection = switch (randomNumber) {

@@ -19,6 +19,8 @@ public class Folding {
         for (int i = 0; i < aminoAcidSequence.length(); i++) {
             this.directions[i] = randomDirections[i];
 
+            System.out.println("Direction " + i + ": " + this.directions[i]);
+
             switch (aminoAcidSequence.charAt(i)) {
                 case '0':
                     this.types[i] = Type.H;
