@@ -5,7 +5,7 @@ public class GeneticAlgorithm {
         POPULATION_SIZE = populationSize;
     }
 
-    public void geneticAlgorithm() {
-
+    public void geneticAlgorithm(int maxGenerations, String aminoAcidSequence) {
+        Population population = new Population(POPULATION_SIZE, aminoAcidSequence);
     }
 }

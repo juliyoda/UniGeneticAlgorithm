@@ -3,6 +3,8 @@ import java.util.Random;
 public class Population {
     private Folding[] population;
     private final int POPULATION_SIZE;
+    private double avgFitness;
+    private Folding bestCandidate;
 
     public Population(int populationSize, String aminoAcidSequence) {
         int aminoAcidSequenceLength = aminoAcidSequence.length();
@@ -35,6 +37,9 @@ public class Population {
     }
 
     public void evaluation() {
+        //calculate average fitness in this population
+
+        //find the best candidate
 
     }
 

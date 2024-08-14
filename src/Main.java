@@ -1,7 +1,9 @@
 
 public class Main {
     public static void main(String[] args) {
-        Population population = new Population(5, "11001111");
+        GeneticAlgorithm geneticAlgorithm = new GeneticAlgorithm(5);
+
+        geneticAlgorithm.geneticAlgorithm(100, "1001001010101111");
 
         /*
         Folding folding1 = new Folding(new AminoAcid[] {

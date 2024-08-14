@@ -11,6 +11,10 @@ public class Folding {
     private final Type[] types;
     private final Position[] positions;
 
+    private double fitness;
+    private double overlappings;
+    private double hydrophobicBonds;
+
     public Folding(String aminoAcidSequence, Direction[] randomDirections) {
         this.directions = new Direction[aminoAcidSequence.length()];
         this.types = new Type[aminoAcidSequence.length()];
@@ -70,7 +74,11 @@ public class Folding {
             }
         }
 
-        return hydrophobicBonds / (overlappings + 1);
+        this.overlappings = overlappings;
+        this.hydrophobicBonds = hydrophobicBonds;
+        this.fitness = hydrophobicBonds / (overlappings + 1);
+
+        return this.fitness;
     }
 
     public void visualize() {
