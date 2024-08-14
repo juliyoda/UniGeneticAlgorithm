@@ -30,6 +30,6 @@ public class Main {
             folding1.getPositions(i);
         }
 
-        folding1.drawFolding();
+        folding1.visualize();
     }
 }

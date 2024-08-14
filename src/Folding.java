@@ -2,6 +2,7 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 
 import static java.lang.Math.abs;
 
@@ -62,7 +63,7 @@ public class Folding {
         return hydrophobicBonds / (overlappings + 1);
     }
 
-    public void drawFolding() {
+    public void visualize() {
         int minPositionX = 0;
         int minPositionY = 0;
 
@@ -93,58 +94,61 @@ public class Folding {
             }
         }
 
-        try {
-            int width = maxPositionX * 200 + 100;
-            int height = maxPositionY * 200 + 100;
+        int width = maxPositionX * 200 + 100;
+        int height = maxPositionY * 200 + 100;
 
-            BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 
-            // Get Graphics2D object
-            Graphics2D g2d = bufferedImage.createGraphics();
+        // Get Graphics2D object
+        Graphics2D g2d = bufferedImage.createGraphics();
 
-            // Set background color
-            g2d.setColor(Color.WHITE);
-            g2d.fillRect(0, 0, width, height);
+        // Set background color
+        g2d.setColor(Color.WHITE);
+        g2d.fillRect(0, 0, width, height);
 
-            for (int i = 0; i < positions.length; i++) {
-                int x = (positions[i].getX() + offsetX) * 200 + 25;
-                int y = (maxPositionY - (positions[i].getY() + offsetY)) * 200 + 25;
+        for (int i = 0; i < positions.length; i++) {
+            int x = (positions[i].getX() + offsetX) * 200 + 25;
+            int y = (maxPositionY - (positions[i].getY() + offsetY)) * 200 + 25;
 
-                g2d.setColor(Color.BLACK);
+            g2d.setColor(Color.BLACK);
 
-                if(types[i] == Type.H) {
-                    g2d.fillOval(x, y, 50, 50);
-                    g2d.setColor(Color.WHITE);
-                } else {
-                    g2d.drawOval(x, y, 50, 50);
-                }
-
-                g2d.setFont(new Font("Arial", Font.BOLD, 20));
-                FontMetrics fm = g2d.getFontMetrics();
-                int textWidth = fm.stringWidth(Integer.toString(i));
-                int textHeight = fm.getAscent();
-                g2d.drawString(Integer.toString(i), x + (50 - textWidth) / 2, y + (50 + textHeight) / 2);
-
-                g2d.setColor(Color.BLACK);
-
-                switch (directions[i]) {
-                    case NORTH -> g2d.drawLine(x + 25, y, x + 25, y - 150);
-                    case EAST -> g2d.drawLine(x + 50, y + 25, x + 200, y + 25);
-                    case SOUTH -> g2d.drawLine(x + 25, y + 50, x + 25, y + 200);
-                    case WEST -> g2d.drawLine(x, y + 25, x - 150, y + 25);
-                    case NONE -> {}
-                }
+            if (types[i] == Type.H) {
+                g2d.fillOval(x, y, 50, 50);
+                g2d.setColor(Color.WHITE);
+            } else {
+                g2d.drawOval(x, y, 50, 50);
             }
 
-            g2d.dispose();
+            g2d.setFont(new Font("Arial", Font.BOLD, 20));
+            FontMetrics fm = g2d.getFontMetrics();
+            int textWidth = fm.stringWidth(Integer.toString(i));
+            int textHeight = fm.getAscent();
+            g2d.drawString(Integer.toString(i), x + (50 - textWidth) / 2, y + (50 + textHeight) / 2);
 
-            File file = new File("output.png");
+            g2d.setColor(Color.BLACK);
+
+            switch (directions[i]) {
+                case NORTH -> g2d.drawLine(x + 25, y, x + 25, y - 150);
+                case EAST -> g2d.drawLine(x + 50, y + 25, x + 200, y + 25);
+                case SOUTH -> g2d.drawLine(x + 25, y + 50, x + 25, y + 200);
+                case WEST -> g2d.drawLine(x, y + 25, x - 150, y + 25);
+                case NONE -> {
+                }
+            }
+        }
+
+        g2d.dispose();
+
+        String fileName = "folding.png";
+        File file = new File(fileName);
+
+        try {
             ImageIO.write(bufferedImage, "png", file);
 
             System.out.println("Image saved successfully.");
-
-        } catch (Exception e) {
+        } catch (IOException e) {
             e.printStackTrace();
+            System.exit(0);
         }
     }
 
