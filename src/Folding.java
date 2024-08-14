@@ -11,20 +11,28 @@ public class Folding {
     private final Type[] types;
     private final Position[] positions;
 
-    public Folding(AminoAcid[] aminoAcids) {
-        this.directions = new Direction[aminoAcids.length];
-        this.types = new Type[aminoAcids.length];
-        this.positions = new Position[aminoAcids.length];
+    public Folding(String aminoAcidSequence, Direction[] randomDirections) {
+        this.directions = new Direction[aminoAcidSequence.length()];
+        this.types = new Type[aminoAcidSequence.length()];
+        this.positions = new Position[aminoAcidSequence.length()];
 
-        Position position = new Position(0, 0);
+        for (int i = 0; i < aminoAcidSequence.length(); i++) {
+            this.directions[i] = randomDirections[i];
 
-        for (int i = 0; i < aminoAcids.length; i++) {
-            this.directions[i] = aminoAcids[i].getDirection();
-            this.types[i] = aminoAcids[i].getType();
+            switch (aminoAcidSequence.charAt(i)) {
+                case '0':
+                    this.types[i] = Type.H;
+                    break;
+                case '1':
+                    this.types[i] = Type.P;
+                    break;
+            }
+
+            Position position = new Position(0, 0);
             this.positions[i] = position;
 
             if (i > 0) {
-                position = switch (directions[i - 1]) {
+                position = switch (this.directions[i - 1]) {
                     case NORTH -> new Position(position.getX(), position.getY() + 1);
                     case EAST -> new Position(position.getX() + 1, position.getY());
                     case SOUTH -> new Position(position.getX(), position.getY() - 1);

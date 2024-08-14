@@ -1,6 +1,9 @@
 
 public class Main {
     public static void main(String[] args) {
+        Population population = new Population(5, "11001111");
+
+        /*
         Folding folding1 = new Folding(new AminoAcid[] {
             new AminoAcid(Direction.NORTH, Type.H),
             new AminoAcid(Direction.WEST, Type.P),
@@ -31,5 +34,7 @@ public class Main {
         }
 
         folding1.visualize();
+
+         */
     }
 }
