@@ -19,7 +19,7 @@ public class Population {
 
         Random random = new Random();
 
-        for(int i = 0; i < populationSize; i++) {
+        for (int i = 0; i < populationSize; i++) {
             for (int j = 0; j < aminoAcidSequenceLength - 1; j++) {
                 int randomNumber = random.nextInt(4);
 
@@ -45,11 +45,8 @@ public class Population {
         double averageFitness;
         double totalFitness = 0;
         //calculate average fitness in this population
-        System.out.println(population.length);
-        System.out.println(POPULATION_SIZE);
 
         for (int i = 0; i < POPULATION_SIZE; i++) {
-            System.out.println(population[i]);
             totalFitness += population[i].fitness();
         }
         this.totalFitness = totalFitness;
@@ -62,46 +59,36 @@ public class Population {
         for (int i = 0; i < POPULATION_SIZE; i++) {
             if (population[i].fitness() > bestCandidateOfGen.fitness()) {
                 bestCandidateOfGen = population[i];
-
-                if (bestCandidateOfGen.fitness() > bestCandidateOverall.fitness()) {
-                    bestCandidateOverall = bestCandidateOfGen;
-                }
+            }
+            if (bestCandidateOfGen.fitness() > bestCandidateOverall.fitness()) {
+                bestCandidateOverall = bestCandidateOfGen;
             }
         }
     }
 
     public void fitnessProportionateSelection() {
-        System.out.println("Fitness Proportionate");
-        double[] probabilities = new double[POPULATION_SIZE];
-        for (int i = 0; i < POPULATION_SIZE; i++) {
-            if(i == 0){
-                probabilities[i] = population[i].getFitness()/totalFitness;
+        double[] cumulativeProbabilities = new double[POPULATION_SIZE];
+        cumulativeProbabilities[0] = population[0].getFitness() / totalFitness;
 
-                System.out.println("Probabilities: " + population[i].getFitness()/totalFitness);
+        for (int i = 1; i < POPULATION_SIZE; i++) {
+            cumulativeProbabilities[i] = cumulativeProbabilities[i - 1] + (population[i].getFitness() / totalFitness);
 
-            }
-            else{
-                probabilities[i] += probabilities[i-1]+(population[i].getFitness()/totalFitness);
-            }
         }
-
-
 
         Random random = new Random();
         Folding[] nextGeneration = new Folding[POPULATION_SIZE];
+
         for (int i = 0; i < POPULATION_SIZE; i++) {
             double randomValue = random.nextDouble();
 
-            for (int j = 0; j < probabilities.length; j++) {
-
-                if(probabilities[j] >= randomValue){
+            for (int j = 0; j < POPULATION_SIZE; j++) {
+                if (cumulativeProbabilities[j] >= randomValue) {
                     nextGeneration[i] = population[j].clone();
-                    System.out.println(nextGeneration[i]);
+                    break;
                 }
             }
         }
         population = nextGeneration;
-
     }
 
     public void crossover() {
@@ -116,11 +103,15 @@ public class Population {
         return avgFitness;
     }
 
-    public Folding getFitnessBestCandidateOfGen() {
+    public Folding getBestCandidateOfGen() {
         return bestCandidateOfGen;
     }
 
-    public Folding getFitnessBestCandidateOverall() {
+    public Folding getBestCandidateOverall() {
         return bestCandidateOverall;
+    }
+
+    public Folding[] getPopulation() {
+        return population;
     }
 }

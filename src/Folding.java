@@ -25,8 +25,6 @@ public class Folding implements Cloneable {
         for (int i = 0; i < aminoAcidSequence.length(); i++) {
             this.directions[i] = randomDirections[i];
 
-            System.out.println("Directions: " + this.directions[i]);
-
             switch (aminoAcidSequence.charAt(i)) {
                 case '0':
                     this.types[i] = Type.H;
@@ -36,9 +34,7 @@ public class Folding implements Cloneable {
                     break;
             }
 
-            if (i == 0) {
-                this.positions[i] = position;
-            } else {
+            if (i != 0) {
                 position = switch (this.directions[i - 1]) {
                     case NORTH -> new Position(position.getX(), position.getY() + 1);
                     case EAST -> new Position(position.getX() + 1, position.getY());
@@ -46,13 +42,9 @@ public class Folding implements Cloneable {
                     case WEST -> new Position(position.getX() - 1, position.getY());
                     case NONE -> null;
                 };
-                positions[i] = position;
             }
-
-            System.out.println("Positions: " + this.positions[i].getX() + " " + this.positions[i].getY());
-
+            this.positions[i] = position;
         }
-
         this.fitness();
     }
 
@@ -101,12 +93,10 @@ public class Folding implements Cloneable {
         this.hydrophobicBonds = hydrophobicBonds;
         this.fitness = (hydrophobicBonds + 1) / (overlappings + 1);
 
-        System.out.println("Fitness: " + this.fitness);
-
         return this.fitness;
     }
 
-    public void visualize() {
+    public void visualize(String fileName) {
         int minPositionX = 0;
         int minPositionY = 0;
 
@@ -157,10 +147,10 @@ public class Folding implements Cloneable {
             g2d.setColor(Color.BLACK);
 
             if (types[i] == Type.H) {
-                g2d.fillOval(x, y, 50, 50);
+                g2d.fillRect(x, y, 50, 50);
                 g2d.setColor(Color.WHITE);
             } else {
-                g2d.drawOval(x, y, 50, 50);
+                g2d.drawRect(x, y, 50, 50);
             }
 
             g2d.setFont(new Font("Arial", Font.PLAIN, 20));
@@ -183,7 +173,6 @@ public class Folding implements Cloneable {
 
         g2d.dispose();
 
-        String fileName = "folding.png";
         File file = new File(fileName);
 
         try {

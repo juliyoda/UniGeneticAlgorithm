@@ -17,9 +17,9 @@ public class Position {
     }
 
     public boolean isAdjacent(Position pos) {
-        if(Math.abs(this.x - pos.x) == 1 && this.y == pos.y) {
+        if (Math.abs(this.x - pos.x) == 1 && this.y == pos.y) {
             return true;
-        } else if(Math.abs(this.y - pos.y) == 1 && this.x == pos.x) {
+        } else if (Math.abs(this.y - pos.y) == 1 && this.x == pos.x) {
             return true;
         } else {
             return false;
