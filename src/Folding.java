@@ -6,10 +6,10 @@ import java.io.IOException;
 
 import static java.lang.Math.abs;
 
-public class Folding {
-    private final Direction[] directions;
-    private final Type[] types;
-    private final Position[] positions;
+public class Folding implements Cloneable {
+    private Direction[] directions;
+    private Type[] types;
+    private Position[] positions;
 
     private double fitness;
     private double overlappings;
@@ -23,7 +23,6 @@ public class Folding {
         for (int i = 0; i < aminoAcidSequence.length(); i++) {
             this.directions[i] = randomDirections[i];
 
-            System.out.println("Direction " + i + ": " + this.directions[i]);
 
             switch (aminoAcidSequence.charAt(i)) {
                 case '0':
@@ -50,6 +49,25 @@ public class Folding {
         }
     }
 
+    @Override
+    public Folding clone() {
+        try {
+            Folding cloned = (Folding) super.clone();
+
+            cloned.directions = directions.clone();
+            cloned.types = types.clone();
+            cloned.positions = new Position[positions.length];
+            for (int i = 0; i < positions.length; i++) {
+                cloned.positions[i] = new Position(positions[i].getX(), positions[i].getY());
+            }
+
+            return cloned;
+
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public double fitness() {
         double hydrophobicBonds = 0;
         double overlappings = 0;
@@ -63,11 +81,9 @@ public class Folding {
                 positionNext = positions[j];
 
                 if (positionCurrent.getX() == positionNext.getX() && positionCurrent.getY() == positionNext.getY()) {
-                    System.out.println("Overlapping between amino acids " + i + " and " + j);
                     overlappings++;
                 } else if (positionCurrent.isAdjacent(positionNext)) {
                     if (types[i] == Type.H && types[j] == Type.H) {
-                        System.out.println("Hydrophobic bond between amino acids " + i + " and " + j);
                         hydrophobicBonds++;
                     }
                 }
@@ -177,5 +193,17 @@ public class Folding {
 
     public void getPositions(int i) {
         System.out.println("Position " + i + ": " + positions[i].getX() + ", " + positions[i].getY());
+    }
+
+    public double getFitness() {
+        return fitness;
+    }
+
+    public double getOverlappings() {
+        return overlappings;
+    }
+
+    public double getHydrophobicBonds() {
+        return hydrophobicBonds;
     }
 }

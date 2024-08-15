@@ -4,8 +4,10 @@ public class Population {
     private Folding[] population;
     private final int POPULATION_SIZE;
     private double avgFitness;
+    private double totalFitness;
     private Folding bestCandidateOfGen;
     private Folding bestCandidateOverall;
+
 
     public Population(int populationSize, String aminoAcidSequence) {
         int aminoAcidSequenceLength = aminoAcidSequence.length();
@@ -35,15 +37,22 @@ public class Population {
 
             population[i] = new Folding(aminoAcidSequence, directions);
         }
+        bestCandidateOfGen = population[0];
+        bestCandidateOverall = population[0];
     }
 
     public void evaluation() {
         double averageFitness;
         double totalFitness = 0;
         //calculate average fitness in this population
+        System.out.println(population.length);
+        System.out.println(POPULATION_SIZE);
+
         for (int i = 0; i < POPULATION_SIZE; i++) {
+            System.out.println(population[i]);
             totalFitness += population[i].fitness();
         }
+        this.totalFitness = totalFitness;
 
         averageFitness = totalFitness / POPULATION_SIZE;
         this.avgFitness = averageFitness;
@@ -62,6 +71,28 @@ public class Population {
     }
 
     public void fitnessProportionateSelection() {
+        System.out.println("Fitness Proportionate");
+        double[] probabilities = new double[POPULATION_SIZE];
+        for (int i = 0; i < POPULATION_SIZE; i++) {
+            if(i ==0){
+                probabilities[i] = population[i].fitness()/totalFitness;
+            }
+            else{
+                probabilities[i] += probabilities[i-1]+(population[i].fitness()/totalFitness);
+            }
+        }
+        Random random = new Random();
+        Folding[] nextGeneration = new Folding[POPULATION_SIZE];
+        for (int i = 0; i < POPULATION_SIZE; i++) {
+            double randomValue = random.nextDouble();
+            for (int j = 0; j < probabilities.length; j++) {
+                if(probabilities[j] >= randomValue){
+                    nextGeneration[i] = population[j].clone();
+                    System.out.println("Next"+nextGeneration[i]);
+                }
+            }
+        }
+        population = nextGeneration;
 
     }
 
@@ -75,5 +106,13 @@ public class Population {
 
     public double getAvgFitness() {
         return avgFitness;
+    }
+
+    public Folding getFitnessBestCandidateOfGen() {
+        return bestCandidateOfGen;
+    }
+
+    public Folding getFitnessBestCandidateOverall() {
+        return bestCandidateOverall;
     }
 }
