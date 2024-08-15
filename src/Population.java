@@ -74,21 +74,29 @@ public class Population {
         System.out.println("Fitness Proportionate");
         double[] probabilities = new double[POPULATION_SIZE];
         for (int i = 0; i < POPULATION_SIZE; i++) {
-            if(i ==0){
-                probabilities[i] = population[i].fitness()/totalFitness;
+            if(i == 0){
+                probabilities[i] = population[i].getFitness()/totalFitness;
+
+                System.out.println("Probabilities: " + population[i].getFitness()/totalFitness);
+
             }
             else{
-                probabilities[i] += probabilities[i-1]+(population[i].fitness()/totalFitness);
+                probabilities[i] += probabilities[i-1]+(population[i].getFitness()/totalFitness);
             }
         }
+
+
+
         Random random = new Random();
         Folding[] nextGeneration = new Folding[POPULATION_SIZE];
         for (int i = 0; i < POPULATION_SIZE; i++) {
             double randomValue = random.nextDouble();
+
             for (int j = 0; j < probabilities.length; j++) {
+
                 if(probabilities[j] >= randomValue){
                     nextGeneration[i] = population[j].clone();
-                    System.out.println("Next"+nextGeneration[i]);
+                    System.out.println(nextGeneration[i]);
                 }
             }
         }

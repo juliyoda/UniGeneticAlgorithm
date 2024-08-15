@@ -17,5 +17,7 @@ public class GeneticAlgorithm {
             population.evaluation();
             log.log(generation, population);
         }
+
+        population.getFitnessBestCandidateOverall().visualize();
     }
 }

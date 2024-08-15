@@ -20,9 +20,12 @@ public class Folding implements Cloneable {
         this.types = new Type[aminoAcidSequence.length()];
         this.positions = new Position[aminoAcidSequence.length()];
 
+        Position position = new Position(0, 0);
+
         for (int i = 0; i < aminoAcidSequence.length(); i++) {
             this.directions[i] = randomDirections[i];
 
+            System.out.println("Directions: " + this.directions[i]);
 
             switch (aminoAcidSequence.charAt(i)) {
                 case '0':
@@ -33,10 +36,9 @@ public class Folding implements Cloneable {
                     break;
             }
 
-            Position position = new Position(0, 0);
-            this.positions[i] = position;
-
-            if (i > 0) {
+            if (i == 0) {
+                this.positions[i] = position;
+            } else {
                 position = switch (this.directions[i - 1]) {
                     case NORTH -> new Position(position.getX(), position.getY() + 1);
                     case EAST -> new Position(position.getX() + 1, position.getY());
@@ -46,7 +48,12 @@ public class Folding implements Cloneable {
                 };
                 positions[i] = position;
             }
+
+            System.out.println("Positions: " + this.positions[i].getX() + " " + this.positions[i].getY());
+
         }
+
+        this.fitness();
     }
 
     @Override
@@ -92,7 +99,9 @@ public class Folding implements Cloneable {
 
         this.overlappings = overlappings;
         this.hydrophobicBonds = hydrophobicBonds;
-        this.fitness = hydrophobicBonds / (overlappings + 1);
+        this.fitness = (hydrophobicBonds + 1) / (overlappings + 1);
+
+        System.out.println("Fitness: " + this.fitness);
 
         return this.fitness;
     }

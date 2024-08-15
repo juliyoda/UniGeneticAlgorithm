@@ -1,7 +1,7 @@
 
 public class Main {
     public static void main(String[] args) {
-        GeneticAlgorithm geneticAlgorithm = new GeneticAlgorithm(5);
+        GeneticAlgorithm geneticAlgorithm = new GeneticAlgorithm(100);
 
         geneticAlgorithm.geneticAlgorithm(100, "1001001010101111");
 
