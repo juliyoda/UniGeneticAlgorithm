@@ -119,6 +119,7 @@ public class Folding {
 
         // Get Graphics2D object
         Graphics2D g2d = bufferedImage.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         // Set background color
         g2d.setColor(Color.WHITE);
@@ -137,7 +138,7 @@ public class Folding {
                 g2d.drawOval(x, y, 50, 50);
             }
 
-            g2d.setFont(new Font("Arial", Font.BOLD, 20));
+            g2d.setFont(new Font("Arial", Font.PLAIN, 20));
             FontMetrics fm = g2d.getFontMetrics();
             int textWidth = fm.stringWidth(Integer.toString(i));
             int textHeight = fm.getAscent();

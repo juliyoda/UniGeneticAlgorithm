@@ -4,7 +4,8 @@ public class Population {
     private Folding[] population;
     private final int POPULATION_SIZE;
     private double avgFitness;
-    private Folding bestCandidate;
+    private Folding bestCandidateOfGen;
+    private Folding bestCandidateOverall;
 
     public Population(int populationSize, String aminoAcidSequence) {
         int aminoAcidSequenceLength = aminoAcidSequence.length();
@@ -37,13 +38,30 @@ public class Population {
     }
 
     public void evaluation() {
+        double averageFitness;
+        double totalFitness = 0;
         //calculate average fitness in this population
+        for (int i = 0; i < POPULATION_SIZE; i++) {
+            totalFitness += population[i].fitness();
+        }
+
+        averageFitness = totalFitness / POPULATION_SIZE;
+        this.avgFitness = averageFitness;
+        //return averageFitness;
 
         //find the best candidate
+        for (int i = 0; i < POPULATION_SIZE; i++) {
+            if (population[i].fitness() > bestCandidateOfGen.fitness()) {
+                bestCandidateOfGen = population[i];
 
+                if (bestCandidateOfGen.fitness() > bestCandidateOverall.fitness()) {
+                    bestCandidateOverall = bestCandidateOfGen;
+                }
+            }
+        }
     }
 
-    public void selection() {
+    public void fitnessProportionateSelection() {
 
     }
 
@@ -53,5 +71,9 @@ public class Population {
 
     public void mutation() {
 
+    }
+
+    public double getAvgFitness() {
+        return avgFitness;
     }
 }
