@@ -3,7 +3,7 @@ import java.io.*;
 public class Log {
     public Log() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("results.txt"))) {
-            writer.write("Generation\tAvgFitness\tFitnessBestCandidateOfGen\tFitnessBestCandidateOverall\tBondsBestCandidateOverall\tOverlappingsBestCandidateOverall");
+            writer.write("Gen\tFit\t\t\tBestGen\t\tBestOverall\tBondsOverall\tOverlappingsOverall");
             writer.newLine();
         } catch (IOException ex) {
             ex.printStackTrace();
@@ -17,7 +17,7 @@ public class Log {
         double bondsBestCandidateOverall = population.getBestCandidateOverall().getHydrophobicBonds();
         double overlappingsBestCandidateOverall = population.getBestCandidateOverall().getOverlappings();
 
-        String text = String.format("%2d\t%f\t%f\t%f\t%f\t%f", genNumber, avgFitness, fitnessBestCandidateOfGen, fitnessBestCandidateOverall, bondsBestCandidateOverall, overlappingsBestCandidateOverall);
+        String text = String.format("%2d\t%f\t%f\t%f\t%f\t\t%f", genNumber, avgFitness, fitnessBestCandidateOfGen, fitnessBestCandidateOverall, bondsBestCandidateOverall, overlappingsBestCandidateOverall);
 
         System.out.println(text);
 

@@ -3,49 +3,41 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static java.lang.Math.abs;
 
 public class Folding implements Cloneable {
     private Direction[] directions;
-    private Type[] types;
     private Position[] positions;
 
     private double fitness;
     private double overlappings;
     private double hydrophobicBonds;
 
-    public Folding(String aminoAcidSequence, Direction[] randomDirections) {
-        this.directions = new Direction[aminoAcidSequence.length()];
-        this.types = new Type[aminoAcidSequence.length()];
-        this.positions = new Position[aminoAcidSequence.length()];
+    public Folding(Direction[] randomDirections, int length) {
+        this.directions = new Direction[length];
+        this.positions = new Position[length];
 
         Position position = new Position(0, 0);
 
-        for (int i = 0; i < aminoAcidSequence.length(); i++) {
+        for (int i = 0; i < length; i++) {
             this.directions[i] = randomDirections[i];
-
-            switch (aminoAcidSequence.charAt(i)) {
-                case '0':
-                    this.types[i] = Type.H;
-                    break;
-                case '1':
-                    this.types[i] = Type.P;
-                    break;
-            }
 
             if (i != 0) {
                 position = switch (this.directions[i - 1]) {
-                    case NORTH -> new Position(position.getX(), position.getY() + 1);
-                    case EAST -> new Position(position.getX() + 1, position.getY());
-                    case SOUTH -> new Position(position.getX(), position.getY() - 1);
-                    case WEST -> new Position(position.getX() - 1, position.getY());
+                    case NORTH -> new Position(position.x(), position.y() + 1);
+                    case EAST -> new Position(position.x() + 1, position.y());
+                    case SOUTH -> new Position(position.x(), position.y() - 1);
+                    case WEST -> new Position(position.x() - 1, position.y());
                     case NONE -> null;
                 };
             }
             this.positions[i] = position;
         }
-        this.fitness();
     }
 
     @Override
@@ -54,10 +46,9 @@ public class Folding implements Cloneable {
             Folding cloned = (Folding) super.clone();
 
             cloned.directions = directions.clone();
-            cloned.types = types.clone();
             cloned.positions = new Position[positions.length];
             for (int i = 0; i < positions.length; i++) {
-                cloned.positions[i] = new Position(positions[i].getX(), positions[i].getY());
+                cloned.positions[i] = new Position(positions[i].x(), positions[i].y());
             }
 
             return cloned;
@@ -67,7 +58,9 @@ public class Folding implements Cloneable {
         }
     }
 
-    public double fitness() {
+    public double fitness(AminoAcidSequence aminoAcidSequence) {
+        Type[] sequence = aminoAcidSequence.getSequence();
+
         double hydrophobicBonds = 0;
         double overlappings = 0;
 
@@ -79,10 +72,10 @@ public class Folding implements Cloneable {
                 positionCurrent = positions[i];
                 positionNext = positions[j];
 
-                if (positionCurrent.getX() == positionNext.getX() && positionCurrent.getY() == positionNext.getY()) {
+                if (positionCurrent.x() == positionNext.x() && positionCurrent.y() == positionNext.y()) {
                     overlappings++;
                 } else if (positionCurrent.isAdjacent(positionNext)) {
-                    if (types[i] == Type.H && types[j] == Type.H) {
+                    if (sequence[i] == Type.H && sequence[j] == Type.H) {
                         hydrophobicBonds++;
                     }
                 }
@@ -96,16 +89,22 @@ public class Folding implements Cloneable {
         return this.fitness;
     }
 
-    public void visualize(String fileName) {
+    public void mutate() {
+
+    }
+
+    public void visualize(String fileName, AminoAcidSequence aminoAcidSequence) {
+        Type[] sequence = aminoAcidSequence.getSequence();
+
         int minPositionX = 0;
         int minPositionY = 0;
 
         for (Position position : positions) {
-            if (position.getX() < minPositionX) {
-                minPositionX = position.getX();
+            if (position.x() < minPositionX) {
+                minPositionX = position.x();
             }
-            if (position.getY() < minPositionY) {
-                minPositionY = position.getY();
+            if (position.y() < minPositionY) {
+                minPositionY = position.y();
             }
         }
 
@@ -116,8 +115,8 @@ public class Folding implements Cloneable {
         int maxPositionY = 0;
 
         for (Position position : positions) {
-            int adjustedX = position.getX() + offsetX;
-            int adjustedY = position.getY() + offsetY;
+            int adjustedX = position.x() + offsetX;
+            int adjustedY = position.y() + offsetY;
 
             if (adjustedX > abs(maxPositionX)) {
                 maxPositionX = adjustedX;
@@ -127,48 +126,76 @@ public class Folding implements Cloneable {
             }
         }
 
-        int width = maxPositionX * 200 + 100;
-        int height = maxPositionY * 200 + 100;
+        int width = maxPositionX * 200 + 150;
+        int height = maxPositionY * 200 + 150;
 
         BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 
         // Get Graphics2D object
         Graphics2D g2d = bufferedImage.createGraphics();
-        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         // Set background color
-        g2d.setColor(Color.WHITE);
+        g2d.setColor(Color.LIGHT_GRAY);
         g2d.fillRect(0, 0, width, height);
 
+        Map<Position, List<Integer>> positionMap = new HashMap<>();
+
         for (int i = 0; i < positions.length; i++) {
-            int x = (positions[i].getX() + offsetX) * 200 + 25;
-            int y = (maxPositionY - (positions[i].getY() + offsetY)) * 200 + 25;
+            Position pos = positions[i];
+            positionMap.computeIfAbsent(pos, k -> new ArrayList<>()).add(i);
+        }
 
-            g2d.setColor(Color.BLACK);
+        int baseX;
+        int baseY;
 
-            if (types[i] == Type.H) {
-                g2d.fillRect(x, y, 50, 50);
-                g2d.setColor(Color.WHITE);
-            } else {
-                g2d.drawRect(x, y, 50, 50);
-            }
+        for (Map.Entry<Position, List<Integer>> entry : positionMap.entrySet()) {
+            Position position = entry.getKey();
+            List<Integer> aminoAcids = entry.getValue();
 
-            g2d.setFont(new Font("Arial", Font.PLAIN, 20));
-            FontMetrics fm = g2d.getFontMetrics();
-            int textWidth = fm.stringWidth(Integer.toString(i));
-            int textHeight = fm.getAscent();
-            g2d.drawString(Integer.toString(i), x + (50 - textWidth) / 2, y + (50 + textHeight) / 2);
+            int aminoAcidsOverlappings = aminoAcids.size();
 
-            g2d.setColor(Color.BLACK);
+            baseX = (position.x() + offsetX) * 200 + 25;
+            baseY = (maxPositionY - (position.y() + offsetY)) * 200 + 25;
 
-            switch (directions[i]) {
-                case NORTH -> g2d.drawLine(x + 25, y, x + 25, y - 150);
-                case EAST -> g2d.drawLine(x + 50, y + 25, x + 200, y + 25);
-                case SOUTH -> g2d.drawLine(x + 25, y + 50, x + 25, y + 200);
-                case WEST -> g2d.drawLine(x, y + 25, x - 150, y + 25);
-                case NONE -> {
+            int stackOffsetX = 5; // Horizontal offset for stacking
+            int stackOffsetY = 5; // Vertical offset for stacking
+
+            for (int j = 0; j < aminoAcidsOverlappings; j++) {
+                int x = baseX + j * stackOffsetX;
+                int y = baseY + j * stackOffsetY;
+
+                int newGridSize = 100 - (aminoAcidsOverlappings - 1) * 5; // Reduce size based on total overlaps
+
+                int aminoAcidNumber = aminoAcids.get(j);
+
+                if (sequence[aminoAcidNumber] == Type.H) {
+                    g2d.setColor(Color.BLACK);
+                    g2d.fillRect(x, y, newGridSize, newGridSize);
+                    g2d.setColor(Color.WHITE);
+                } else {
+                    g2d.setColor(Color.GRAY);
+                    g2d.fillRect(x, y, newGridSize, newGridSize);
+                }
+
+                g2d.setColor(Color.BLACK);
+
+                switch (directions[aminoAcidNumber]) {
+                    case NORTH -> g2d.drawLine(baseX + 50, baseY, baseX + 50, baseY - 100);
+                    case EAST -> g2d.drawLine(baseX + 100, baseY + 50, baseX + 200, baseY + 50);
+                    case SOUTH -> g2d.drawLine(baseX + 50, baseY + 100, baseX + 50, baseY + 200);
+                    case WEST -> g2d.drawLine(baseX, baseY + 50, baseX - 100, baseY + 50);
+                    case NONE -> {}
                 }
             }
+
+            g2d.setColor(Color.WHITE);
+            g2d.setFont(new Font("Arial", Font.PLAIN, 10));
+            FontMetrics fm = g2d.getFontMetrics();
+            int textWidth = fm.stringWidth(aminoAcids.toString());
+            int textHeight = fm.getAscent();
+            String text = entry.getValue().toString();
+            g2d.drawString(text, baseX + (100 - textWidth) / 2, baseY + (100 + textHeight) / 2);
         }
 
         g2d.dispose();
@@ -190,7 +217,7 @@ public class Folding implements Cloneable {
     }
 
     public void getPositions(int i) {
-        System.out.println("Position " + i + ": " + positions[i].getX() + ", " + positions[i].getY());
+        System.out.println("Position " + i + ": " + positions[i].x() + ", " + positions[i].y());
     }
 
     public double getFitness() {

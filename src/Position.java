@@ -1,20 +1,4 @@
-public class Position {
-    private final int x;
-    private final int y;
-
-
-    public int getX() {
-        return x;
-    }
-
-    public Position(int x, int y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    public int getY() {
-        return y;
-    }
+public record Position(int x, int y) {
 
     public boolean isAdjacent(Position pos) {
         if (Math.abs(this.x - pos.x) == 1 && this.y == pos.y) {
@@ -24,5 +8,13 @@ public class Position {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Position{" +
+                "x=" + x +
+                ", y=" + y +
+                '}';
     }
 }

@@ -2,6 +2,8 @@ import java.util.Random;
 
 public class Population {
     private Folding[] population;
+    private final AminoAcidSequence aminoAcidSequence;
+
     private final int POPULATION_SIZE;
     private double avgFitness;
     private double totalFitness;
@@ -10,6 +12,7 @@ public class Population {
 
 
     public Population(int populationSize, String aminoAcidSequence) {
+        this.aminoAcidSequence = new AminoAcidSequence(aminoAcidSequence);
         int aminoAcidSequenceLength = aminoAcidSequence.length();
 
         population = new Folding[populationSize];
@@ -35,7 +38,7 @@ public class Population {
             }
             directions[aminoAcidSequenceLength - 1] = Direction.NONE;
 
-            population[i] = new Folding(aminoAcidSequence, directions);
+            population[i] = new Folding(directions, aminoAcidSequenceLength);
         }
         bestCandidateOfGen = population[0];
         bestCandidateOverall = population[0];
@@ -47,20 +50,19 @@ public class Population {
         //calculate average fitness in this population
 
         for (int i = 0; i < POPULATION_SIZE; i++) {
-            totalFitness += population[i].fitness();
+            totalFitness += population[i].fitness(aminoAcidSequence);
         }
         this.totalFitness = totalFitness;
 
         averageFitness = totalFitness / POPULATION_SIZE;
         this.avgFitness = averageFitness;
-        //return averageFitness;
 
         //find the best candidate
         for (int i = 0; i < POPULATION_SIZE; i++) {
-            if (population[i].fitness() > bestCandidateOfGen.fitness()) {
+            if (population[i].getFitness() > bestCandidateOfGen.getFitness()) {
                 bestCandidateOfGen = population[i];
             }
-            if (bestCandidateOfGen.fitness() > bestCandidateOverall.fitness()) {
+            if (bestCandidateOfGen.getFitness() > bestCandidateOverall.getFitness()) {
                 bestCandidateOverall = bestCandidateOfGen;
             }
         }
@@ -96,7 +98,7 @@ public class Population {
     }
 
     public void mutation() {
-
+        
     }
 
     public double getAvgFitness() {
@@ -109,6 +111,10 @@ public class Population {
 
     public Folding getBestCandidateOverall() {
         return bestCandidateOverall;
+    }
+
+    public void visualizeBestCandidateOverall() {
+        bestCandidateOverall.visualize("bestCandidateOverall.png", aminoAcidSequence);
     }
 
     public Folding[] getPopulation() {
