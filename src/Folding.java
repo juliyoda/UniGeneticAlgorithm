@@ -139,8 +139,8 @@ public class Folding implements Cloneable {
             }
         }
 
-        int width = maxPositionX * 200 + 150;
-        int height = maxPositionY * 200 + 150;
+        int width = maxPositionX * 200 + 250;
+        int height = maxPositionY * 200 + 250;
 
         BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 
@@ -197,7 +197,8 @@ public class Folding implements Cloneable {
                     case EAST -> g2d.drawLine(baseX + 100, baseY + 50, baseX + 200, baseY + 50);
                     case SOUTH -> g2d.drawLine(baseX + 50, baseY + 100, baseX + 50, baseY + 200);
                     case WEST -> g2d.drawLine(baseX, baseY + 50, baseX - 100, baseY + 50);
-                    case NONE -> {}
+                    case NONE -> {
+                    }
                 }
             }
 
@@ -208,8 +209,20 @@ public class Folding implements Cloneable {
             int textWidth = fm.stringWidth(aminoAcids.toString());
             int textHeight = fm.getAscent();
             String text = entry.getValue().toString();
+
             g2d.drawString(text, baseX + (100 - textWidth) / 2, baseY + (100 + textHeight) / 2);
         }
+
+        String overlaps = "Overlaps: " + this.overlappings;
+        String bonds = "Hydrophobic Bonds: " + this.hydrophobicBonds;
+        String fitness = "Fitness: " + this.fitness;
+
+        g2d.setColor(Color.BLACK);
+        g2d.setFont(new Font("Arial", Font.PLAIN, 15));
+
+        g2d.drawString(fitness, 10, height - 20);
+        g2d.drawString(bonds, 10, height - 40);
+        g2d.drawString(overlaps, 10, height - 60);
 
         g2d.dispose();
 
