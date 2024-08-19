@@ -55,14 +55,19 @@ public class Population {
         this.totalFitness = totalFitness;
 
         averageFitness = totalFitness / POPULATION_SIZE;
+
+        System.out.println("Average fitness: " + averageFitness);
+
         this.avgFitness = averageFitness;
 
         //find the best candidate
+        bestCandidateOfGen = population[0];
+
         for (int i = 0; i < POPULATION_SIZE; i++) {
             if (population[i].getFitness() > bestCandidateOfGen.getFitness()) {
                 bestCandidateOfGen = population[i];
             }
-            if (bestCandidateOfGen.getFitness() > bestCandidateOverall.getFitness()) {
+            if (population[i].getFitness() > bestCandidateOverall.getFitness()) {
                 bestCandidateOverall = bestCandidateOfGen;
             }
         }
@@ -86,6 +91,7 @@ public class Population {
             for (int j = 0; j < POPULATION_SIZE; j++) {
                 if (cumulativeProbabilities[j] >= randomValue) {
                     nextGeneration[i] = population[j].clone();
+                    System.out.println(nextGeneration[i].getFitness());
                     break;
                 }
             }
@@ -98,7 +104,7 @@ public class Population {
     }
 
     public void mutation() {
-        
+
     }
 
     public double getAvgFitness() {

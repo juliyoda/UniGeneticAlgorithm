@@ -172,7 +172,6 @@ public class Folding implements Cloneable {
                 if (sequence[aminoAcidNumber] == Type.H) {
                     g2d.setColor(Color.BLACK);
                     g2d.fillRect(x, y, newGridSize, newGridSize);
-                    g2d.setColor(Color.WHITE);
                 } else {
                     g2d.setColor(Color.GRAY);
                     g2d.fillRect(x, y, newGridSize, newGridSize);
@@ -190,6 +189,7 @@ public class Folding implements Cloneable {
             }
 
             g2d.setColor(Color.WHITE);
+
             g2d.setFont(new Font("Arial", Font.PLAIN, 10));
             FontMetrics fm = g2d.getFontMetrics();
             int textWidth = fm.stringWidth(aminoAcids.toString());
