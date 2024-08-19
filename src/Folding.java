@@ -22,22 +22,7 @@ public class Folding implements Cloneable {
         this.directions = new Direction[length];
         this.positions = new Position[length];
 
-        Position position = new Position(0, 0);
-
-        for (int i = 0; i < length; i++) {
-            this.directions[i] = randomDirections[i];
-
-            if (i != 0) {
-                position = switch (this.directions[i - 1]) {
-                    case NORTH -> new Position(position.x(), position.y() + 1);
-                    case EAST -> new Position(position.x() + 1, position.y());
-                    case SOUTH -> new Position(position.x(), position.y() - 1);
-                    case WEST -> new Position(position.x() - 1, position.y());
-                    case NONE -> null;
-                };
-            }
-            this.positions[i] = position;
-        }
+        updatePositions(randomDirections);
     }
 
     @Override
@@ -117,6 +102,8 @@ public class Folding implements Cloneable {
                 case "NN" -> directions[i] = Direction.NONE;
             }
         }
+
+        updatePositions(directions);
     }
 
     public void visualize(String fileName, AminoAcidSequence aminoAcidSequence) {
@@ -235,6 +222,25 @@ public class Folding implements Cloneable {
         } catch (IOException e) {
             e.printStackTrace();
             System.exit(0);
+        }
+    }
+
+    private void updatePositions(Direction[] randomDirections) {
+        Position position = new Position(0, 0);
+
+        for (int i = 0; i < directions.length; i++) {
+            this.directions[i] = randomDirections[i];
+
+            if (i != 0) {
+                position = switch (this.directions[i - 1]) {
+                    case NORTH -> new Position(position.x(), position.y() + 1);
+                    case EAST -> new Position(position.x() + 1, position.y());
+                    case SOUTH -> new Position(position.x(), position.y() - 1);
+                    case WEST -> new Position(position.x() - 1, position.y());
+                    case NONE -> null;
+                };
+            }
+            this.positions[i] = position;
         }
     }
 

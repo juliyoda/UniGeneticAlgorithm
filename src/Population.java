@@ -59,8 +59,6 @@ public class Population {
 
         averageFitness = totalFitness / POPULATION_SIZE;
 
-        System.out.println("Average fitness: " + averageFitness);
-
         this.avgFitness = averageFitness;
 
         //find the best candidate
@@ -94,7 +92,6 @@ public class Population {
             for (int j = 0; j < POPULATION_SIZE; j++) {
                 if (cumulativeProbabilities[j] >= randomValue) {
                     nextGeneration[i] = population[j].clone();
-                    System.out.println(nextGeneration[i].getFitness());
                     break;
                 }
             }
@@ -112,7 +109,7 @@ public class Population {
 
         Random random = new Random();
 
-        List<String> gamba = List.of();
+        List<String> gamba = new java.util.ArrayList<>(List.of());
 
         for (int i = 0; i < genesToMutate; i++) {
             int randomCandidate = random.nextInt(POPULATION_SIZE);
