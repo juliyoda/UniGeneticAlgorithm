@@ -19,4 +19,8 @@ public class AminoAcidSequence {
     public Type[] getSequence() {
         return sequence;
     }
+
+    public int getSequenceLength() {
+        return sequence.length;
+    }
 }

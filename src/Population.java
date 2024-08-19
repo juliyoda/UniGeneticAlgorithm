@@ -1,3 +1,5 @@
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class Population {
@@ -5,6 +7,7 @@ public class Population {
     private final AminoAcidSequence aminoAcidSequence;
 
     private final int POPULATION_SIZE;
+    private final float MUTATION_RATE = 0.01f;
     private double avgFitness;
     private double totalFitness;
     private Folding bestCandidateOfGen;
@@ -104,7 +107,27 @@ public class Population {
     }
 
     public void mutation() {
+        int sequenceLength = aminoAcidSequence.getSequenceLength();
+        int genesToMutate = (int) ((POPULATION_SIZE * (sequenceLength - 1)) * MUTATION_RATE);
 
+        Random random = new Random();
+
+        List<String> gamba = List.of();
+
+        for (int i = 0; i < genesToMutate; i++) {
+            int randomCandidate = random.nextInt(POPULATION_SIZE);
+            int randomGene = random.nextInt(sequenceLength * 2 - 2);
+
+            String gene = randomCandidate + "" + randomGene;
+
+            if (gamba.contains(gene)) {
+                i--;
+            } else {
+                gamba.add(gene);
+
+                population[randomCandidate].mutate(randomGene);
+            }
+        }
     }
 
     public double getAvgFitness() {

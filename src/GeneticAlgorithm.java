@@ -16,6 +16,7 @@ public class GeneticAlgorithm {
             generation++;
 
             population.fitnessProportionateSelection();
+            population.mutation();
             population.evaluation();
 
             log.log(generation, population);

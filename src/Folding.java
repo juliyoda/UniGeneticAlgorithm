@@ -89,8 +89,34 @@ public class Folding implements Cloneable {
         return this.fitness;
     }
 
-    public void mutate() {
+    public void mutate(int geneToMutate) {
+        StringBuilder binary = new StringBuilder();
 
+        for (int i = 0; i < directions.length; i++) {
+            switch (directions[i]) {
+                case NORTH -> binary.append("00");
+                case EAST -> binary.append("01");
+                case SOUTH -> binary.append("11");
+                case WEST -> binary.append("10");
+                case NONE -> binary.append("NN");
+            }
+        }
+
+        if (binary.charAt(geneToMutate) == '0') {
+            binary.setCharAt(geneToMutate, '1');
+        } else {
+            binary.setCharAt(geneToMutate, '0');
+        }
+
+        for (int i = 0; i < directions.length; i++) {
+            switch (binary.substring(i * 2, i * 2 + 2)) {
+                case "00" -> directions[i] = Direction.NORTH;
+                case "01" -> directions[i] = Direction.EAST;
+                case "11" -> directions[i] = Direction.SOUTH;
+                case "10" -> directions[i] = Direction.WEST;
+                case "NN" -> directions[i] = Direction.NONE;
+            }
+        }
     }
 
     public void visualize(String fileName, AminoAcidSequence aminoAcidSequence) {
