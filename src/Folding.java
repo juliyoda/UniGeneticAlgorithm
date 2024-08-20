@@ -75,17 +75,7 @@ public class Folding implements Cloneable {
     }
 
     public void mutate(int geneToMutate) {
-        StringBuilder binary = new StringBuilder();
-
-        for (int i = 0; i < directions.length; i++) {
-            switch (directions[i]) {
-                case NORTH -> binary.append("00");
-                case EAST -> binary.append("01");
-                case SOUTH -> binary.append("11");
-                case WEST -> binary.append("10");
-                case NONE -> binary.append("NN");
-            }
-        }
+        StringBuilder binary = getBinaryGenotype();
 
         if (binary.charAt(geneToMutate) == '0') {
             binary.setCharAt(geneToMutate, '1');
@@ -93,17 +83,25 @@ public class Folding implements Cloneable {
             binary.setCharAt(geneToMutate, '0');
         }
 
-        for (int i = 0; i < directions.length; i++) {
-            switch (binary.substring(i * 2, i * 2 + 2)) {
-                case "00" -> directions[i] = Direction.NORTH;
-                case "01" -> directions[i] = Direction.EAST;
-                case "11" -> directions[i] = Direction.SOUTH;
-                case "10" -> directions[i] = Direction.WEST;
-                case "NN" -> directions[i] = Direction.NONE;
-            }
-        }
+        binaryToDirectionEnum(binary);
 
         updatePositions(directions);
+    }
+
+    public String getCutLeftSide(int cutPoint) {
+        StringBuilder binary = getBinaryGenotype();
+
+        return binary.substring(0, cutPoint);
+    }
+
+    public void crossover(String leftSideOtherCandidate, int cutPoint) {
+        StringBuilder binary = getBinaryGenotype();
+
+        binary.replace(0, cutPoint, leftSideOtherCandidate);
+
+        binaryToDirectionEnum(binary);
+
+        updatePositions(this.directions);
     }
 
     public void visualize(String fileName, AminoAcidSequence aminoAcidSequence) {
@@ -235,6 +233,33 @@ public class Folding implements Cloneable {
         } catch (IOException e) {
             e.printStackTrace();
             System.exit(0);
+        }
+    }
+
+    private StringBuilder getBinaryGenotype() {
+        StringBuilder binary = new StringBuilder();
+
+        for (int i = 0; i < directions.length; i++) {
+            switch (directions[i]) {
+                case NORTH -> binary.append("00");
+                case EAST -> binary.append("01");
+                case SOUTH -> binary.append("11");
+                case WEST -> binary.append("10");
+                case NONE -> binary.append("NN");
+            }
+        }
+        return binary;
+    }
+
+    private void binaryToDirectionEnum(StringBuilder binary) {
+        for (int i = 0; i < directions.length; i++) {
+            switch (binary.substring(i * 2, i * 2 + 2)) {
+                case "00" -> directions[i] = Direction.NORTH;
+                case "01" -> directions[i] = Direction.EAST;
+                case "11" -> directions[i] = Direction.SOUTH;
+                case "10" -> directions[i] = Direction.WEST;
+                case "NN" -> directions[i] = Direction.NONE;
+            }
         }
     }
 

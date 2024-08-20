@@ -7,7 +7,8 @@ public class Population {
     private final AminoAcidSequence aminoAcidSequence;
 
     private final int POPULATION_SIZE;
-    private final float MUTATION_RATE = 0.01f;
+    private final float MUTATION_RATE = 0.05f;
+    private final float CROSSOVER_RATE = 0.25f;
     private double avgFitness;
     private double totalFitness;
     private Folding bestCandidateOfGen;
@@ -99,10 +100,6 @@ public class Population {
         population = nextGeneration;
     }
 
-    public void crossover() {
-
-    }
-
     public void mutation() {
         int sequenceLength = aminoAcidSequence.getSequenceLength();
         int genesToMutate = (int) ((POPULATION_SIZE * (sequenceLength - 1)) * MUTATION_RATE);
@@ -125,6 +122,37 @@ public class Population {
                 population[randomCandidate].mutate(randomGene);
             }
         }
+    }
+
+    public void crossover() {
+        int sequenceLength = aminoAcidSequence.getSequenceLength();
+        int numberCrossovers = (int) ((POPULATION_SIZE * CROSSOVER_RATE) / 2);
+
+        Random random = new Random();
+
+        List<String> gamba = new java.util.ArrayList<>(List.of());
+
+        for (int i = 0; i < numberCrossovers; i++) {
+            int randomCandidate1 = random.nextInt(POPULATION_SIZE);
+            int randomCandidate2 = random.nextInt(POPULATION_SIZE);
+
+            if (randomCandidate1 == randomCandidate2 ||
+                    (gamba.contains(randomCandidate1 + "") && gamba.contains(randomCandidate2 + ""))) {
+                i--;
+            } else {
+                gamba.add(randomCandidate1 + "");
+                gamba.add(randomCandidate2 + "");
+
+                int cutPoint = (random.nextInt(sequenceLength * 2 - 3)) + 1;
+
+                String candidate1LeftSide = population[randomCandidate1].getCutLeftSide(cutPoint);
+                String candidate2LeftSide = population[randomCandidate2].getCutLeftSide(cutPoint);
+
+                population[randomCandidate1].crossover(candidate2LeftSide, cutPoint);
+                population[randomCandidate2].crossover(candidate1LeftSide, cutPoint);
+            }
+        }
+
     }
 
     public double getAvgFitness() {
