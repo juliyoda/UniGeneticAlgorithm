@@ -19,7 +19,7 @@ public class Log {
 
         String text = String.format("%2d\t%f\t%f\t%f\t%f\t%f", genNumber, avgFitness, fitnessBestCandidateOfGen, fitnessBestCandidateOverall, bondsBestCandidateOverall, overlappingsBestCandidateOverall);
 
-        System.out.println(text);
+        //System.out.println(text);
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("results.txt", true))) {
             writer.write(text);

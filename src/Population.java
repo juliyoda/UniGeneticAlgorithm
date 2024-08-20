@@ -1,13 +1,14 @@
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public class Population {
     private Folding[] population;
     private final AminoAcidSequence aminoAcidSequence;
 
     private final int POPULATION_SIZE;
-    private final float MUTATION_RATE = 0.05f;
+    private final float MUTATION_RATE = 0.01f;
     private final float CROSSOVER_RATE = 0.25f;
     private double avgFitness;
     private double totalFitness;
@@ -106,7 +107,7 @@ public class Population {
 
         Random random = new Random();
 
-        List<String> gamba = new java.util.ArrayList<>(List.of());
+        Set<String> gamba = new java.util.HashSet<>();
 
         for (int i = 0; i < genesToMutate; i++) {
             int randomCandidate = random.nextInt(POPULATION_SIZE);
@@ -130,18 +131,19 @@ public class Population {
 
         Random random = new Random();
 
-        List<String> gamba = new java.util.ArrayList<>(List.of());
+        Set<Integer> gamba = new java.util.HashSet<>();
 
         for (int i = 0; i < numberCrossovers; i++) {
             int randomCandidate1 = random.nextInt(POPULATION_SIZE);
             int randomCandidate2 = random.nextInt(POPULATION_SIZE);
 
-            if (randomCandidate1 == randomCandidate2 ||
-                    (gamba.contains(randomCandidate1 + "") && gamba.contains(randomCandidate2 + ""))) {
+            if (randomCandidate1 == randomCandidate2) {
+                i--;
+            } else if (gamba.contains(randomCandidate1) && gamba.contains(randomCandidate2)){
                 i--;
             } else {
-                gamba.add(randomCandidate1 + "");
-                gamba.add(randomCandidate2 + "");
+                gamba.add(randomCandidate1);
+                gamba.add(randomCandidate2);
 
                 int cutPoint = (random.nextInt(sequenceLength * 2 - 3)) + 1;
 
