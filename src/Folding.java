@@ -22,6 +22,8 @@ public class Folding implements Cloneable {
         this.directions = new Direction[length];
         this.positions = new Position[length];
 
+        this.fitness = 0;
+
         updatePositions(randomDirections);
     }
 
@@ -36,6 +38,8 @@ public class Folding implements Cloneable {
                 cloned.positions[i] = new Position(positions[i].x(), positions[i].y());
             }
 
+            cloned.fitness = fitness;
+
             return cloned;
 
         } catch (CloneNotSupportedException e) {
@@ -49,27 +53,30 @@ public class Folding implements Cloneable {
         double hydrophobicBonds = 0;
         double overlappings = 0;
 
-        Position positionCurrent;
-        Position positionNext;
+        Position checkPoint;
 
         for (int i = 0; i < directions.length - 1; i++) {
             for (int j = i + 2; j < directions.length; j++) {
-                positionCurrent = positions[i];
-                positionNext = positions[j];
+                checkPoint = positions[j];
 
-                if (positionCurrent.x() == positionNext.x() && positionCurrent.y() == positionNext.y()) {
+                int distance = positions[i].distance(checkPoint);
+
+                if(distance > 1) {
+                    j += distance - 2;
+                    continue;
+                }
+
+                if(distance == 0) {
                     overlappings++;
-                } else if (positionCurrent.isAdjacent(positionNext)) {
-                    if (sequence[i] == Type.H && sequence[j] == Type.H) {
-                        hydrophobicBonds++;
-                    }
+                } else if (distance == 1 && sequence[i] == Type.H && sequence[j] == Type.H) {
+                    hydrophobicBonds++;
                 }
             }
         }
 
         this.overlappings = overlappings;
         this.hydrophobicBonds = hydrophobicBonds;
-        this.fitness = (hydrophobicBonds + 1) / (overlappings + 1);
+        this.fitness = (hydrophobicBonds + 1) / Math.pow((overlappings + 1), 2);
 
         return this.fitness;
     }
@@ -86,6 +93,8 @@ public class Folding implements Cloneable {
         binaryToDirectionEnum(binary);
 
         updatePositions(directions);
+
+        fitness = 0;
     }
 
     public String getCutLeftSide(int cutPoint) {
@@ -102,6 +111,8 @@ public class Folding implements Cloneable {
         binaryToDirectionEnum(binary);
 
         updatePositions(this.directions);
+
+        fitness = 0;
     }
 
     public void visualize(String fileName, AminoAcidSequence aminoAcidSequence) {
@@ -290,7 +301,10 @@ public class Folding implements Cloneable {
         System.out.println("Position " + i + ": " + positions[i].x() + ", " + positions[i].y());
     }
 
-    public double getFitness() {
+    public double getFitness(AminoAcidSequence aminoAcidSequence) {
+        if (fitness == 0) {
+            return fitness(aminoAcidSequence);
+        }
         return fitness;
     }
 

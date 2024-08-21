@@ -1,13 +1,12 @@
-public record Position(int x, int y) {
+import java.util.Objects;
 
-    public boolean isAdjacent(Position pos) {
-        if (Math.abs(this.x - pos.x) == 1 && this.y == pos.y) {
-            return true;
-        } else if (Math.abs(this.y - pos.y) == 1 && this.x == pos.x) {
-            return true;
-        } else {
-            return false;
-        }
+public final class Position {
+    private final int x;
+    private final int y;
+
+    public Position(int x, int y) {
+        this.x = x;
+        this.y = y;
     }
 
     @Override
@@ -16,5 +15,31 @@ public record Position(int x, int y) {
                 "x=" + x +
                 ", y=" + y +
                 '}';
+    }
+
+    public int x() {
+        return x;
+    }
+
+    public int y() {
+        return y;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (Position) obj;
+        return this.x == that.x &&
+                this.y == that.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+
+    public int distance(Position pos) {
+        return Math.abs(this.x - pos.x) + Math.abs(this.y - pos.y);
     }
 }

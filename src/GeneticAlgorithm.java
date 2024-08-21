@@ -1,26 +1,36 @@
 public class GeneticAlgorithm {
-    private final int POPULATION_SIZE;
+    private final int POPULATION_SIZE = 1000;
+    private final int MAX_GENERATIONS = 10000;
 
-    public GeneticAlgorithm(int populationSize) {
-        POPULATION_SIZE = populationSize;
+    private final boolean TOURNAMENT_SELECTION = true;
+    private final boolean DYNAMIC_MUTATION_RATE = true;
+
+    public GeneticAlgorithm() {
+
+
     }
 
-    public void geneticAlgorithm(int maxGenerations, String aminoAcidSequence) {
+    public void geneticAlgorithm(String aminoAcidSequence) {
         int generation = 0;
-        Population population = new Population(POPULATION_SIZE, aminoAcidSequence);
+        Population population = new Population(POPULATION_SIZE, DYNAMIC_MUTATION_RATE, aminoAcidSequence);
         population.evaluation();
 
         Log log = new Log();
-        log.log(generation, population);
-        while (generation < maxGenerations) {
+        log.log(generation, population, DYNAMIC_MUTATION_RATE);
+        while (generation < MAX_GENERATIONS) {
             generation++;
 
-            population.fitnessProportionateSelection();
-            population.mutation();
+            if (TOURNAMENT_SELECTION) {
+                population.tournamentSelection();
+            } else {
+                population.fitnessProportionateSelection();
+            }
+
             population.crossover();
+            population.mutation();
             population.evaluation();
 
-            log.log(generation, population);
+            log.log(generation, population, DYNAMIC_MUTATION_RATE);
         }
 
         population.visualizeBestCandidateOverall();

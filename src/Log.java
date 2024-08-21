@@ -10,16 +10,26 @@ public class Log {
         }
     }
 
-    public void log(int genNumber, Population population) {
+    public void log(int genNumber, Population population, boolean dynamicMutationRate) {
+        AminoAcidSequence aminoAcidSequence = population.getAminoAcidSequence();
+
         double avgFitness = population.getAvgFitness();
-        double fitnessBestCandidateOfGen = population.getBestCandidateOfGen().getFitness();
-        double fitnessBestCandidateOverall = population.getBestCandidateOverall().getFitness();
+        double fitnessBestCandidateOfGen = population.getBestCandidateOfGen().getFitness(aminoAcidSequence);
+        double fitnessBestCandidateOverall = population.getBestCandidateOverall().getFitness(aminoAcidSequence);
         double bondsBestCandidateOverall = population.getBestCandidateOverall().getHydrophobicBonds();
         double overlappingsBestCandidateOverall = population.getBestCandidateOverall().getOverlappings();
 
-        String text = String.format("%2d\t%f\t%f\t%f\t%f\t%f", genNumber, avgFitness, fitnessBestCandidateOfGen, fitnessBestCandidateOverall, bondsBestCandidateOverall, overlappingsBestCandidateOverall);
+        String text;
 
-        //System.out.println(text);
+        if(dynamicMutationRate) {
+            double mutationRate = population.getMutationRate();
+
+            text = String.format("%2d\t%f\t%f\t%f\t%f\t%f\t%f", genNumber, avgFitness, fitnessBestCandidateOfGen, fitnessBestCandidateOverall, bondsBestCandidateOverall, overlappingsBestCandidateOverall, mutationRate);
+        } else {
+            text = String.format("%2d\t%f\t%f\t%f\t%f\t%f", genNumber, avgFitness, fitnessBestCandidateOfGen, fitnessBestCandidateOverall, bondsBestCandidateOverall, overlappingsBestCandidateOverall);
+        }
+
+        System.out.println(text);
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("results.txt", true))) {
             writer.write(text);
