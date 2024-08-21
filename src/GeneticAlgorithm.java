@@ -2,7 +2,7 @@ public class GeneticAlgorithm {
     private final int POPULATION_SIZE = 1000;
     private final int MAX_GENERATIONS = 10000;
 
-    private final boolean TOURNAMENT_SELECTION = true;
+    private final boolean TOURNAMENT_SELECTION = false;
     private final boolean DYNAMIC_MUTATION_RATE = true;
 
     public GeneticAlgorithm() {

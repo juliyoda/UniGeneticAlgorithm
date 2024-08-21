@@ -8,8 +8,8 @@ public class Population {
     private final int POPULATION_SIZE;
     private final boolean DYNAMIC_MUTATION_RATE_BOOL;
 
-    private final float MIN_MUTATION_RATE = 0.01f;
-    private final float MAX_MUTATION_RATE = 0.05f;
+    private final float MIN_MUTATION_RATE = 0.001f;
+    private final float MAX_MUTATION_RATE = 0.1f;
     private float DYNAMIC_MUTATION_RATE = 0.025f;
     private final float BASE_MUTATION_RATE = 0.01f;
 
@@ -19,6 +19,7 @@ public class Population {
     private double currentAvgFitness;
     private double totalFitness;
     private Folding bestCandidateOfGen;
+    private Folding worstCandidateOfGen;
     private Folding bestCandidateOverall;
 
     Random random;
@@ -77,10 +78,14 @@ public class Population {
 
         //find the best candidate
         bestCandidateOfGen = population[0];
+        worstCandidateOfGen = population[0];
 
         for (int i = 0; i < POPULATION_SIZE; i++) {
             if (population[i].getFitness(aminoAcidSequence) > bestCandidateOfGen.getFitness(aminoAcidSequence)) {
                 bestCandidateOfGen = population[i];
+            }
+            if (population[i].getFitness(aminoAcidSequence) < worstCandidateOfGen.getFitness(aminoAcidSequence)) {
+                worstCandidateOfGen = population[i];
             }
             if (population[i].getFitness(aminoAcidSequence) > bestCandidateOverall.getFitness(aminoAcidSequence)) {
                 bestCandidateOverall = bestCandidateOfGen;
@@ -193,17 +198,30 @@ public class Population {
     }
 
     public void dynamicMutationRate() {
-        if (oldAvgFitness == 0) {
+
+        double worstCandidateOfGenFitness = worstCandidateOfGen.getFitness(aminoAcidSequence);
+        double bestCandidateOfGenFitness = bestCandidateOfGen.getFitness(aminoAcidSequence);
+        double percentageOfMaxFitness = bestCandidateOfGenFitness * 0.99;
+        double multipleOfAvgFitness = currentAvgFitness * 2.5;
+
+        /*if (oldAvgFitness == 0) {
             oldAvgFitness = currentAvgFitness;
+        }*/
+        double differenceWorstBest = bestCandidateOfGenFitness - worstCandidateOfGenFitness;
+        double percentageDifferenceWorstBest = (worstCandidateOfGenFitness)/2;
+        //System.out.println(differenceWorstBest);
+        //double averageFitnessDelta = Math.abs(currentAvgFitness - oldAvgFitness);
+
+        if(bestCandidateOfGenFitness > multipleOfAvgFitness){
+            DYNAMIC_MUTATION_RATE *= 0.9f;
+        } else if (differenceWorstBest < multipleOfAvgFitness){
+            DYNAMIC_MUTATION_RATE *= 1.1f;
         }
-
-        double averageFitnessDelta = Math.abs(currentAvgFitness - oldAvgFitness);
-
-        if (averageFitnessDelta < 0.0001) {
+        /*if (averageFitnessDelta < 0.0001) {
             DYNAMIC_MUTATION_RATE *= 1.1f;
         } else if (averageFitnessDelta > 0.7) {
             DYNAMIC_MUTATION_RATE *= 0.98f;
-        }
+        }*/
 
         /*
         else {
@@ -213,7 +231,7 @@ public class Population {
                 DYNAMIC_MUTATION_RATE += 0.0001f;
             }
             oldAvgFitness = currentAvgFitness;
-        }
+        }*/
 
         if (DYNAMIC_MUTATION_RATE < MIN_MUTATION_RATE) {
             DYNAMIC_MUTATION_RATE = MIN_MUTATION_RATE;
@@ -221,9 +239,9 @@ public class Population {
             DYNAMIC_MUTATION_RATE = MAX_MUTATION_RATE;
         }
 
-        */
 
-        oldAvgFitness = currentAvgFitness;
+
+        //oldAvgFitness = currentAvgFitness;
 
         if (DYNAMIC_MUTATION_RATE < 0) {
             DYNAMIC_MUTATION_RATE = 0;
