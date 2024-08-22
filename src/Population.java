@@ -10,8 +10,8 @@ public class Population {
     private final int MAX_GENERATIONS;
     private final boolean DYNAMIC_MUTATION_RATE_BOOL;
 
-    private final float MIN_MUTATION_RATE = 0.005f;
-    private final float MAX_MUTATION_RATE = 0.03f;
+    private final float MIN_MUTATION_RATE = 0.01f;
+    private final float MAX_MUTATION_RATE = 0.04f;
     private float DYNAMIC_MUTATION_RATE = 0.01f;
     private final float BASE_MUTATION_RATE = 0.01f;
     private int gensSinceBetterCandidate = 0;
@@ -120,7 +120,7 @@ public class Population {
     }
 
     public void tournamentSelection() {
-        int tournamentSize = (int) (POPULATION_SIZE * 0.02);
+        int tournamentSize = (int) (POPULATION_SIZE * 0.01);
 
         Folding[] nextGeneration = new Folding[POPULATION_SIZE];
 
@@ -211,14 +211,19 @@ public class Population {
             gensSinceBetterCandidate++;
         }
 
-        if (gensSinceBetterCandidate > 0.03 * MAX_GENERATIONS) {
-            DYNAMIC_MUTATION_RATE += 0.00001f;
+        System.out.println(highMutationRateGens);
+
+        if (gensSinceBetterCandidate > 0.05 * MAX_GENERATIONS && highMutationRateGens < 0.07 * MAX_GENERATIONS) {
+            DYNAMIC_MUTATION_RATE += 0.0001f;
             highMutationRateGens++;
         } else {
-            DYNAMIC_MUTATION_RATE -= 0.001f;
+            DYNAMIC_MUTATION_RATE -= 0.0001f;
             newBestCandidate = false;
         }
 
+        if (generation % (0.08 * MAX_GENERATIONS) == 0) {
+            highMutationRateGens = 0;
+        }
 
 /*
         double averageFitnessDelta = Math.abs(currentAvgFitness - oldAvgFitness);
