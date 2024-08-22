@@ -1,3 +1,4 @@
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -6,14 +7,18 @@ public class Population {
     private final AminoAcidSequence aminoAcidSequence;
 
     private final int POPULATION_SIZE;
+    private final int MAX_GENERATIONS;
     private final boolean DYNAMIC_MUTATION_RATE_BOOL;
 
-    private final float MIN_MUTATION_RATE = 0.01f;
-    private final float MAX_MUTATION_RATE = 0.05f;
-    private float DYNAMIC_MUTATION_RATE = 0.025f;
+    private final float MIN_MUTATION_RATE = 0.005f;
+    private final float MAX_MUTATION_RATE = 0.03f;
+    private float DYNAMIC_MUTATION_RATE = 0.01f;
     private final float BASE_MUTATION_RATE = 0.01f;
+    private int gensSinceBetterCandidate = 0;
+    private int highMutationRateGens = 0;
+    private boolean newBestCandidate = false;
 
-    private final float CROSSOVER_RATE = 0.25f;
+    private final float CROSSOVER_RATE = 0.3f;
 
     private double oldAvgFitness;
     private double currentAvgFitness;
@@ -24,18 +29,20 @@ public class Population {
     Random random;
 
 
-    public Population(int populationSize, boolean dynamicMutationRate, String aminoAcidSequence) {
+    public Population(int populationSize, int maxGenerations, boolean dynamicMutationRate, String aminoAcidSequence) {
         this.aminoAcidSequence = new AminoAcidSequence(aminoAcidSequence);
         int aminoAcidSequenceLength = aminoAcidSequence.length();
 
         population = new Folding[populationSize];
         POPULATION_SIZE = populationSize;
 
+        MAX_GENERATIONS = maxGenerations;
+
         DYNAMIC_MUTATION_RATE_BOOL = dynamicMutationRate;
 
         Direction[] directions = new Direction[aminoAcidSequenceLength];
 
-        random = new Random(435345345);
+        random = new Random();
 
         //349573486
 
@@ -84,6 +91,7 @@ public class Population {
             }
             if (population[i].getFitness(aminoAcidSequence) > bestCandidateOverall.getFitness(aminoAcidSequence)) {
                 bestCandidateOverall = bestCandidateOfGen;
+                newBestCandidate = true;
             }
         }
     }
@@ -112,7 +120,7 @@ public class Population {
     }
 
     public void tournamentSelection() {
-        int tournamentSize = (int) (POPULATION_SIZE * 0.05);
+        int tournamentSize = (int) (POPULATION_SIZE * 0.02);
 
         Folding[] nextGeneration = new Folding[POPULATION_SIZE];
 
@@ -135,11 +143,11 @@ public class Population {
         population = nextGeneration;
     }
 
-    public void mutation() {
+    public void mutation(int generation) {
         int sequenceLength = aminoAcidSequence.getSequenceLength();
 
         if (DYNAMIC_MUTATION_RATE_BOOL) {
-            dynamicMutationRate();
+            dynamicMutationRate(generation);
         } else {
             DYNAMIC_MUTATION_RATE = BASE_MUTATION_RATE;
         }
@@ -192,11 +200,27 @@ public class Population {
 
     }
 
-    public void dynamicMutationRate() {
+    public void dynamicMutationRate(int generation) {
         if (oldAvgFitness == 0) {
             oldAvgFitness = currentAvgFitness;
         }
 
+        if (newBestCandidate) {
+            gensSinceBetterCandidate = 0;
+        } else {
+            gensSinceBetterCandidate++;
+        }
+
+        if (gensSinceBetterCandidate > 0.03 * MAX_GENERATIONS) {
+            DYNAMIC_MUTATION_RATE += 0.00001f;
+            highMutationRateGens++;
+        } else {
+            DYNAMIC_MUTATION_RATE -= 0.001f;
+            newBestCandidate = false;
+        }
+
+
+/*
         double averageFitnessDelta = Math.abs(currentAvgFitness - oldAvgFitness);
 
         if (averageFitnessDelta < 0.0001) {
@@ -215,13 +239,15 @@ public class Population {
             oldAvgFitness = currentAvgFitness;
         }
 
+ */
+
         if (DYNAMIC_MUTATION_RATE < MIN_MUTATION_RATE) {
             DYNAMIC_MUTATION_RATE = MIN_MUTATION_RATE;
         } else if (DYNAMIC_MUTATION_RATE > MAX_MUTATION_RATE) {
             DYNAMIC_MUTATION_RATE = MAX_MUTATION_RATE;
         }
 
-        */
+
 
         oldAvgFitness = currentAvgFitness;
 

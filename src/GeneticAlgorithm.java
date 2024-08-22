@@ -12,7 +12,7 @@ public class GeneticAlgorithm {
 
     public void geneticAlgorithm(String aminoAcidSequence) {
         int generation = 0;
-        Population population = new Population(POPULATION_SIZE, DYNAMIC_MUTATION_RATE, aminoAcidSequence);
+        Population population = new Population(POPULATION_SIZE, MAX_GENERATIONS, DYNAMIC_MUTATION_RATE, aminoAcidSequence);
         population.evaluation();
 
         Log log = new Log();
@@ -27,7 +27,7 @@ public class GeneticAlgorithm {
             }
 
             population.crossover();
-            population.mutation();
+            population.mutation(generation);
             population.evaluation();
 
             log.log(generation, population, DYNAMIC_MUTATION_RATE);
