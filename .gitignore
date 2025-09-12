@@ -29,3 +29,8 @@ bin/
 .DS_Store
 
 .idea/
+
+### Generated files ###
+*.class
+results.txt
+bestCandidateOverall.png
